@@ -26,70 +26,70 @@ import io.github.sceneview.rememberOnGestureListener
 import io.github.sceneview.rememberView
 
 @Composable
-fun ARScreen(navController: NavController, model: String) {
+fun ARScreen(controladorNavegacion: NavController, modelo: String) {
 
-    val engine = rememberEngine()
-    val modelLoader = rememberModelLoader(engine = engine)
-    val materialLoader = rememberMaterialLoader(engine = engine)
-    val cameraNode = rememberARCameraNode(engine = engine)
-    val childNodes = rememberNodes()
-    val view = rememberView(engine = engine)
-    val collisionSystem = rememberCollisionSystem(view = view)
-    val planeRenderer = remember {
+    val motor = rememberEngine()
+    val cargadorModelos = rememberModelLoader(engine = motor)
+    val cargadorMateriales = rememberMaterialLoader(engine = motor)
+    val nodoCamara = rememberARCameraNode(engine = motor)
+    val nodosHijos = rememberNodes()
+    val vista = rememberView(engine = motor)
+    val sistemaColisiones = rememberCollisionSystem(view = vista)
+    val renderizadorPlanos = remember {
         mutableStateOf(true)
     }
-    val modelInstance = remember {
+    val instanciaModelo = remember {
         mutableListOf<ModelInstance>()
     }
-    val trackingFailureReason = remember {
+    val razonFalloSeguimiento = remember {
         mutableStateOf<TrackingFailureReason?>(null)
     }
-    val frame = remember {
+    val cuadro = remember {
         mutableStateOf<Frame?>(null)
     }
 
     ARScene(
         modifier = Modifier.fillMaxSize(),
-        childNodes = childNodes,
-        engine = engine,
-        view = view,
-        modelLoader = modelLoader,
-        collisionSystem = collisionSystem,
-        planeRenderer = planeRenderer.value,
-        cameraNode = cameraNode,
-        materialLoader = materialLoader,
+        childNodes = nodosHijos,
+        engine = motor,
+        view = vista,
+        modelLoader = cargadorModelos,
+        collisionSystem = sistemaColisiones,
+        planeRenderer = renderizadorPlanos.value,
+        cameraNode = nodoCamara,
+        materialLoader = cargadorMateriales,
         onTrackingFailureChanged = {
-            trackingFailureReason.value = it
+            razonFalloSeguimiento.value = it
         },
-        onSessionUpdated = { _, updatedFrame ->
-            frame.value = updatedFrame
+        onSessionUpdated = { _, cuadroActualizado ->
+            cuadro.value = cuadroActualizado
         },
-        sessionConfiguration = { session, config ->
-            config.depthMode = when (session.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) {
+        sessionConfiguration = { sesion, config ->
+            config.depthMode = when (sesion.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) {
                 true -> Config.DepthMode.AUTOMATIC
                 else -> Config.DepthMode.DISABLED
             }
             config.lightEstimationMode = Config.LightEstimationMode.ENVIRONMENTAL_HDR
         },
         onGestureListener = rememberOnGestureListener(
-            onSingleTapConfirmed = { e: MotionEvent, node: Node? ->
-                if (node == null) {
-                    val hitTestResult = frame.value?.hitTest(e.x, e.y)
-                    hitTestResult?.firstOrNull {
+            onSingleTapConfirmed = { e: MotionEvent, nodo: Node? ->
+                if (nodo == null) {
+                    val resultadoHitTest = cuadro.value?.hitTest(e.x, e.y)
+                    resultadoHitTest?.firstOrNull {
                         it.isValid(
                             depthPoint = false,
                             point = false
                         )
                     }?.createAnchorOrNull()?.let {
-                        val nodeModel = Utils.createAnchorNode(
-                            engine = engine,
-                            modelLoader = modelLoader,
-                            materialLoader = materialLoader,
-                            modelInstance = modelInstance,
-                            anchor = it,
-                            model = Utils.getModelForAlphabet(model)
+                        val nodoModelo = Utils.crearNodoAncla(
+                            motor = motor,
+                            cargadorModelos = cargadorModelos,
+                            cargadorMateriales = cargadorMateriales,
+                            instanciaModelo = instanciaModelo,
+                            ancla = it,
+                            modelo = Utils.obtenerModeloParaAlfabeto(modelo)
                         )
-                        childNodes += nodeModel
+                        nodosHijos += nodoModelo
                     }
                 }
             }
@@ -97,17 +97,3 @@ fun ARScreen(navController: NavController, model: String) {
 
     )
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

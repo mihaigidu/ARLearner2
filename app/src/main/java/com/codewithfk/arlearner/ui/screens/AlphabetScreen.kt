@@ -24,43 +24,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.codewithfk.arlearner.ui.navigation.ARScreen
+import com.codewithfk.arlearner.ui.navigation.PantallaAR
 import kotlin.random.Random
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AlphabetScreen(navController: NavController) {
-    val listOfAlphabets = listOf(
-        "A",
-        "B",
-        "C",
-        "D",
-        "E",
-        "F",
-        "G",
-        "H",
-        "I",
-        "J",
-        "K",
-        "L",
-        "M",
-        "N",
-        "O",
-        "P",
-        "Q",
-        "R",
-        "S",
-        "T",
-        "U",
-        "V",
-        "W",
-        "X",
-        "Y",
-        "Z"
+fun AlphabetScreen(controladorNavegacion: NavController) {
+    val listaDeAlfabetos = listOf(
+        "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+        "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
     )
     Column {
         Box(modifier = Modifier.height(60.dp)) {
-            Text(text = "Alphabets", fontSize = 24.sp, modifier = Modifier.align(Alignment.Center))
+            Text(text = "Alfabetos", fontSize = 24.sp, modifier = Modifier.align(Alignment.Center))
         }
         FlowRow(
             modifier = Modifier
@@ -71,9 +47,9 @@ fun AlphabetScreen(navController: NavController) {
             verticalArrangement = Arrangement.Center,
             horizontalArrangement = Arrangement.Center
         ) {
-            listOfAlphabets.forEach { alphabet ->
-                AlphabetItem(alphabet = alphabet) {
-                    navController.navigate(ARScreen(alphabet))
+            listaDeAlfabetos.forEach { alfabeto ->
+                ElementoAlfabeto(alfabeto = alfabeto) {
+                    controladorNavegacion.navigate(PantallaAR(alfabeto))
                 }
             }
         }
@@ -81,18 +57,18 @@ fun AlphabetScreen(navController: NavController) {
 }
 
 @Composable
-fun AlphabetItem(alphabet: String, onClick: () -> Unit) {
-    val color = remember(alphabet) {
-        generateRandomLightColor()
+fun ElementoAlfabeto(alfabeto: String, alHacerClic: () -> Unit) {
+    val color = remember(alfabeto) {
+        generarColorClaroAleatorio()
     }
     Box(modifier = Modifier
         .padding(16.dp)
         .size(60.dp)
         .clip(RoundedCornerShape(16.dp))
         .background(color)
-        .clickable { onClick() }) {
+        .clickable { alHacerClic() }) {
         Text(
-            text = alphabet,
+            text = alfabeto,
             fontSize = 24.sp,
             modifier = Modifier.align(Alignment.Center),
             color = Color.Black
@@ -100,32 +76,10 @@ fun AlphabetItem(alphabet: String, onClick: () -> Unit) {
     }
 }
 
-fun generateRandomLightColor(): Color {
-    val random = Random(System.currentTimeMillis())
-    val red = random.nextInt(150, 256)
-    val green = random.nextInt(200, 256)
-    val blue = random.nextInt(200, 256)
-    val color = Color(red, green, blue)
-    return color
+fun generarColorClaroAleatorio(): Color {
+    val aleatorio = Random(System.currentTimeMillis())
+    val rojo = aleatorio.nextInt(150, 256)
+    val verde = aleatorio.nextInt(200, 256)
+    val azul = aleatorio.nextInt(200, 256)
+    return Color(rojo, verde, azul)
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

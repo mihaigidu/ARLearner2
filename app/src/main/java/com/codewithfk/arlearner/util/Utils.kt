@@ -11,7 +11,7 @@ import io.github.sceneview.node.CubeNode
 import io.github.sceneview.node.ModelNode
 
 object Utils {
-    val alphabets = mapOf(
+    val alfabetos = mapOf(
         "A" to "apple.glb",
         "B" to "ball.glb",
         "C" to "cat.glb",
@@ -41,52 +41,52 @@ object Utils {
     )
 
 
-    fun getModelForAlphabet(alphabet: String): String {
-        val modelName = alphabets[alphabet] ?: error("Model not found")
-        return "models/$modelName"
+    fun obtenerModeloParaAlfabeto(alfabeto: String): String {
+        val nombreModelo = alfabetos[alfabeto] ?: error("Modelo no encontrado")
+        return "models/$nombreModelo"
     }
 
-    fun createAnchorNode(
-        engine: Engine,
-        modelLoader: ModelLoader,
-        materialLoader: MaterialLoader,
-        modelInstance: MutableList<ModelInstance>,
-        anchor: Anchor,
-        model: String
+    fun crearNodoAncla(
+        motor: Engine,
+        cargadorModelos: ModelLoader,
+        cargadorMateriales: MaterialLoader,
+        instanciaModelo: MutableList<ModelInstance>,
+        ancla: Anchor,
+        modelo: String
     ): AnchorNode {
-        val anchorNode = AnchorNode(engine = engine, anchor = anchor)
-        val modelNode = ModelNode(
-            modelInstance = modelInstance.apply {
+        val nodoAncla = AnchorNode(engine = motor, anchor = ancla)
+        val nodoModelo = ModelNode(
+            modelInstance = instanciaModelo.apply {
                 if (isEmpty()) {
-                    this += modelLoader.createInstancedModel(model, 10)
+                    this += cargadorModelos.createInstancedModel(modelo, 10)
                 }
             }.removeLast(),
             scaleToUnits = 0.2f
         ).apply {
             isEditable = true
         }
-        val boundingBox = CubeNode(
-            engine = engine,
-            size = modelNode.extents,
-            center = modelNode.center,
-            materialInstance = materialLoader.createColorInstance(Color.White)
+        val cajaDelimitadora = CubeNode(
+            engine = motor,
+            size = nodoModelo.extents,
+            center = nodoModelo.center,
+            materialInstance = cargadorMateriales.createColorInstance(Color.White)
         ).apply {
             isVisible = false
         }
-        modelNode.addChildNode(boundingBox)
-        anchorNode.addChildNode(modelNode)
-        listOf(modelNode, anchorNode).forEach {
-            it.onEditingChanged = { editingTransforms ->
-                boundingBox.isVisible = editingTransforms.isNotEmpty()
+        nodoModelo.addChildNode(cajaDelimitadora)
+        nodoAncla.addChildNode(nodoModelo)
+        listOf(nodoModelo, nodoAncla).forEach {
+            it.onEditingChanged = { cambiosEdicion ->
+                cajaDelimitadora.isVisible = cambiosEdicion.isNotEmpty()
             }
         }
-        return anchorNode
+        return nodoAncla
 
     }
 
-    fun randomModel(): Pair<String, String> {
-        val randomIndex = (0 until alphabets.size).random()
-        val alphabet = alphabets.keys.elementAt(randomIndex)
-        return Pair(alphabet, getModelForAlphabet(alphabet))
+    fun modeloAleatorio(): Pair<String, String> {
+        val indiceAleatorio = (0 until alfabetos.size).random()
+        val alfabeto = alfabetos.keys.elementAt(indiceAleatorio)
+        return Pair(alfabeto, obtenerModeloParaAlfabeto(alfabeto))
     }
 }

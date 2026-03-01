@@ -3,13 +3,13 @@ package com.codewithfk.arlearner.ui.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
-object HomeScreen
+object PantallaInicio
 
 @Serializable
-data class ARScreen(val model: String)
+data class PantallaAR(val modelo: String)
 
 @Serializable
-object AlphabetScreen
+object PantallaAlfabeto
 
 @Serializable
-object QuizScreen
+object PantallaCuestionario

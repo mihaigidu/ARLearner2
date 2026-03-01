@@ -1,6 +1,5 @@
 package com.codewithfk.arlearner.ui.screens
 
-import android.view.MotionEvent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,69 +33,69 @@ import io.github.sceneview.rememberView
 
 
 @Composable
-fun QuizScreen(navController: NavController) {
-    val score = remember {
+fun QuizScreen(controladorNavegacion: NavController) {
+    val puntuacion = remember {
         mutableStateOf(0)
     }
     Box(modifier = Modifier.fillMaxSize()) {
 
-        val model = remember {
-            mutableStateOf(Utils.randomModel())
+        val modelo = remember {
+            mutableStateOf(Utils.modeloAleatorio())
         }
 
-        val engine = rememberEngine()
-        val modelLoader = rememberModelLoader(engine = engine)
-        val materialLoader = rememberMaterialLoader(engine = engine)
-        val cameraNode = rememberARCameraNode(engine = engine)
-        val childNodes = rememberNodes()
-        val view = rememberView(engine = engine)
-        val collisionSystem = rememberCollisionSystem(view = view)
-        val planeRenderer = remember {
+        val motor = rememberEngine()
+        val cargadorModelos = rememberModelLoader(engine = motor)
+        val cargadorMateriales = rememberMaterialLoader(engine = motor)
+        val nodoCamara = rememberARCameraNode(engine = motor)
+        val nodosHijos = rememberNodes()
+        val vista = rememberView(engine = motor)
+        val sistemaColisiones = rememberCollisionSystem(view = vista)
+        val renderizadorPlanos = remember {
             mutableStateOf(true)
         }
-        val modelInstance = remember {
+        val instanciaModelo = remember {
             mutableListOf<ModelInstance>()
         }
-        val trackingFailureReason = remember {
+        val razonFalloSeguimiento = remember {
             mutableStateOf<TrackingFailureReason?>(null)
         }
-        val frame = remember {
+        val cuadro = remember {
             mutableStateOf<Frame?>(null)
         }
 
         ARScene(
             modifier = Modifier.fillMaxSize(),
-            childNodes = childNodes,
-            engine = engine,
-            view = view,
-            modelLoader = modelLoader,
-            collisionSystem = collisionSystem,
-            planeRenderer = planeRenderer.value,
-            cameraNode = cameraNode,
-            materialLoader = materialLoader,
+            childNodes = nodosHijos,
+            engine = motor,
+            view = vista,
+            modelLoader = cargadorModelos,
+            collisionSystem = sistemaColisiones,
+            planeRenderer = renderizadorPlanos.value,
+            cameraNode = nodoCamara,
+            materialLoader = cargadorMateriales,
             onTrackingFailureChanged = {
-                trackingFailureReason.value = it
+                razonFalloSeguimiento.value = it
             },
-            onSessionUpdated = { _, updatedFrame ->
-                frame.value = updatedFrame
-                if (childNodes.isEmpty()) {
-                    updatedFrame.getUpdatedPlanes()
+            onSessionUpdated = { _, cuadroActualizado ->
+                cuadro.value = cuadroActualizado
+                if (nodosHijos.isEmpty()) {
+                    cuadroActualizado.getUpdatedPlanes()
                         .firstOrNull { it.type == Plane.Type.HORIZONTAL_UPWARD_FACING }?.let {
-                            it.createAnchorOrNull(it.centerPose)?.let {
-                                childNodes += Utils.createAnchorNode(
-                                    engine = engine,
-                                    anchor = it,
-                                    modelLoader = modelLoader,
-                                    materialLoader = materialLoader,
-                                    modelInstance = modelInstance,
-                                    model = model.value.second
+                            it.createAnchorOrNull(it.centerPose)?.let { ancla ->
+                                nodosHijos += Utils.crearNodoAncla(
+                                    motor = motor,
+                                    ancla = ancla,
+                                    modelLoader = cargadorModelos,
+                                    materialLoader = cargadorMateriales,
+                                    modelInstance = instanciaModelo,
+                                    modelo = modelo.value.second
                                 )
                             }
                         }
                 }
             },
-            sessionConfiguration = { session, config ->
-                config.depthMode = when (session.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) {
+            sessionConfiguration = { sesion, config ->
+                config.depthMode = when (sesion.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) {
                     true -> Config.DepthMode.AUTOMATIC
                     else -> Config.DepthMode.DISABLED
                 }
@@ -104,23 +103,23 @@ fun QuizScreen(navController: NavController) {
             }
         )
 
-        val listOfAnswers = remember {
+        val listaDeRespuestas = remember {
             mutableStateOf(
                 listOf(
-                    Utils.alphabets.keys.random(),
-                    Utils.alphabets.keys.random(),
-                    model.value.first
+                    Utils.alfabetos.keys.random(),
+                    Utils.alfabetos.keys.random(),
+                    modelo.value.first
                 ).shuffled()
             )
         }
         Box(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "Quiz Screen",
+                text = "Cuestionario",
                 modifier = Modifier.align(Alignment.Center),
                 fontSize = 24.sp
             )
             Text(
-                text = "Score : ${score.value}",
+                text = "Puntuación : ${puntuacion.value}",
                 modifier = Modifier.align(Alignment.CenterEnd),
                 fontSize = 24.sp
             )
@@ -132,19 +131,19 @@ fun QuizScreen(navController: NavController) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            listOfAnswers.value.forEach {
-                AlphabetItem(alphabet = it) {
-                    if (model.value.first == it) {
-                        score.value += 1
-                        model.value = Utils.randomModel()
-                        listOfAnswers.value = listOf(
-                            Utils.alphabets.keys.random(),
-                            Utils.alphabets.keys.random(),
-                            model.value.first
+            listaDeRespuestas.value.forEach { alfabeto ->
+                ElementoAlfabeto(alfabeto = alfabeto) {
+                    if (modelo.value.first == alfabeto) {
+                        puntuacion.value += 1
+                        modelo.value = Utils.modeloAleatorio()
+                        listaDeRespuestas.value = listOf(
+                            Utils.alfabetos.keys.random(),
+                            Utils.alfabetos.keys.random(),
+                            modelo.value.first
                         ).shuffled()
-                        childNodes.clear()
-                        modelInstance.clear()
-                        frame.value = null
+                        nodosHijos.clear()
+                        instanciaModelo.clear()
+                        cuadro.value = null
                     }
                 }
             }

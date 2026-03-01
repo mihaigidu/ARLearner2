@@ -6,23 +6,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
-import com.codewithfk.arlearner.ui.navigation.AlphabetScreen
-import com.codewithfk.arlearner.ui.navigation.QuizScreen
+import com.codewithfk.arlearner.ui.navigation.PantallaAlfabeto
+import com.codewithfk.arlearner.ui.navigation.PantallaCuestionario
 
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(controladorNavegacion: NavController) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Button(onClick = { navController.navigate(AlphabetScreen) }) {
-            Text(text = "Alphabets")
+        Button(onClick = { controladorNavegacion.navigate(PantallaAlfabeto) }) {
+            Text(text = "Alfabetos")
         }
-        Button(onClick = { navController.navigate(QuizScreen) }) {
-            Text(text = "Quiz")
+        Button(onClick = { controladorNavegacion.navigate(PantallaCuestionario) }) {
+            Text(text = "Cuestionario")
         }
     }
 }
